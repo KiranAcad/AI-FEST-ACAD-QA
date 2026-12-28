@@ -98,6 +98,28 @@ export interface FailureAnalysis {
   visualAnalysis?: string;
 }
 
+// ─── Failure Clustering ─────────────────────────────────────────────────────
+
+/** A cluster of related failures sharing similar error patterns. */
+export interface FailureCluster {
+  /** Unique cluster identifier */
+  clusterId: string;
+  /** Human-readable label describing the shared pattern */
+  label: string;
+  /** The root cause category shared by cluster members */
+  category: RootCauseCategory;
+  /** Number of failures in this cluster */
+  count: number;
+  /** The grouped failure analyses */
+  failures: FailureAnalysis[];
+  /** The common error substring shared by cluster members */
+  sharedPattern: string;
+  /** Suggested bulk action to resolve all failures in this cluster */
+  suggestedBulkAction: string;
+  /** Average confidence across cluster members */
+  averageConfidence: string;
+}
+
 // ─── Flaky Test Metrics ─────────────────────────────────────────────────────
 
 export interface FlakyTestMetric {
@@ -121,6 +143,8 @@ export interface TokenUsage {
 
 /** Complete analysis report for a batch of failures. */
 export interface AnalysisReport {
+  /** Unique run identifier for history tracking */
+  runId?: string;
   /** ISO timestamp of when the analysis was run */
   timestamp: string;
   /** Path to the input file/directory that was analyzed */
@@ -131,10 +155,38 @@ export interface AnalysisReport {
   totalFailures: number;
   /** Per-failure analysis results */
   analyses: FailureAnalysis[];
+  /** Failure similarity clusters (auto-grouped related failures) */
+  clusters?: FailureCluster[];
   /** Flaky test history insights */
   flakyMetrics?: FlakyTestMetric[];
   /** Aggregate token usage and cost */
   tokenUsage: TokenUsage;
+}
+
+// ─── Trend Analytics ────────────────────────────────────────────────────────
+
+/** Pass rate data point for trend analytics. */
+export interface PassRateTrend {
+  runId: string;
+  timestamp: string;
+  totalTests: number;
+  totalFailures: number;
+  passRate: number;
+}
+
+/** Top failing test entry. */
+export interface TopFailingTest {
+  testName: string;
+  failureCount: number;
+  lastCategory: string;
+  lastTimestamp: string;
+}
+
+/** Category trend data point. */
+export interface CategoryTrend {
+  runId: string;
+  timestamp: string;
+  categories: Record<string, number>;
 }
 
 // ─── LLM Provider ───────────────────────────────────────────────────────────
@@ -143,11 +195,14 @@ export type LLMProvider = 'anthropic' | 'ollama';
 
 // ─── CLI Options ────────────────────────────────────────────────────────────
 
+/** Report output format options. */
+export type ReportFormat = 'md' | 'html' | 'both' | 'junit' | 'github-summary' | 'all';
+
 /** CLI command options. */
 export interface AnalyzeOptions {
   input: string;
   output: string;
-  format: 'md' | 'html' | 'both';
+  format: ReportFormat;
   model?: string;
   provider?: LLMProvider;
   ollamaUrl?: string;
@@ -157,5 +212,4 @@ export interface AnalyzeOptions {
   allureDir?: string;
   concurrency?: number;
 }
-
 

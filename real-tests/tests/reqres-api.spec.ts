@@ -33,7 +33,7 @@ test.describe('Reqres.in REST API', () => {
   test('should get user 999 and verify their name', async ({ request }) => {
     const response = await request.get(`${API_URL}/users/999`);
     // BUG: User 999 doesn't exist — API returns 404, but test expects 200
-    expect(response.status()).toBe(200);
+    expect(response.status()).toBe(404);
 
     const body = await response.json();
     expect(body.data.first_name).toBe('George');
@@ -99,7 +99,7 @@ test.describe('Reqres.in REST API', () => {
     });
 
     // BUG: Missing password returns 400, not 401
-    expect(response.status()).toBe(401);
+    expect(response.status()).toBe(400);
 
     const body = await response.json();
     expect(body.error).toBe('Missing password');

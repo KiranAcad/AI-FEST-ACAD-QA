@@ -15,10 +15,14 @@ import { parseTestResults } from './parsers/index.js';
 import { analyzeBatch } from './llm/batch-analyzer.js';
 import { generateMarkdownReport } from './report/markdown-report.js';
 import { generateHtmlReport } from './report/html-report.js';
+import { generateJUnitXML } from './report/junit-report.js';
+import { generateGitHubSummary } from './report/github-summary.js';
 import { injectAllureAttachments } from './report/allure-injector.js';
 import { applyCodeFix } from './autofix/diff-generator.js';
 import { startDashboardServer } from './server/app.js';
-import { AnalysisReport, RootCauseCategory } from './types.js';
+import { recordAnalysisRun } from './db/history.js';
+import { sendNotifications, loadNotificationConfig, sendReportEmail } from './notifications/notifier.js';
+import { AnalysisReport, RootCauseCategory, ReportFormat } from './types.js';
 
 // Load environment variables
 dotenv.config();
@@ -36,7 +40,7 @@ program
   .option('-i, --input <path>', 'Path to Playwright JSON results file or allure-results directory')
   .option('-o, --output <path>', 'Output path for the report (without extension)', './output/report')
   .option('-p, --provider <provider>', 'LLM provider: anthropic or ollama', process.env.LLM_PROVIDER || 'anthropic')
-  .option('-f, --format <format>', 'Report format: md, html, or both', 'both')
+  .option('-f, --format <format>', 'Report format: md, html, both, junit, github-summary, or all', 'both')
   .option('-m, --model <model>', 'Model name to use (e.g. claude-sonnet-4-20250514 or qwen3:8b)')
   .option('--ollama-url <url>', 'Base URL for Ollama', process.env.OLLAMA_BASE_URL || 'http://127.0.0.1:11434')
   .option('--dry-run', 'Use mock analysis instead of LLM (no API/server needed)', false)
@@ -44,6 +48,8 @@ program
   .option('--apply-fix', 'Automatically apply proposed AI code fixes directly to spec files on disk', false)
   .option('--vision', 'Perform visual screenshot analysis using Vision LLM', false)
   .option('--server', 'Start live interactive Web UI Dashboard on port 3000', false)
+  .option('--email-to <recipients>', 'Send report email to chosen recipients (comma-separated)')
+  .option('--email-note <note>', 'Optional note/message to include in the email report')
   .action(async (options) => {
     try {
       await runAnalysis(options);
@@ -62,6 +68,42 @@ program
     startDashboardServer(port);
   });
 
+program
+  .command('mail')
+  .description('Send an AI failure analysis report to chosen recipient(s)')
+  .requiredOption('-t, --to <recipients>', 'Recipient email address(es), comma-separated')
+  .option('-r, --report <path>', 'Path to JSON analysis report', './output/real-test-report.json')
+  .option('-s, --subject <subject>', 'Custom email subject')
+  .option('-n, --note <note>', 'Personal note to include in email')
+  .action(async (options) => {
+    try {
+      const { readFileSync } = await import('node:fs');
+      const reportPath = resolve(options.report);
+      if (!existsSync(reportPath)) {
+        throw new Error(`Report file not found at ${reportPath}. Run analysis first.`);
+      }
+      const report: AnalysisReport = JSON.parse(readFileSync(reportPath, 'utf-8'));
+      console.log(chalk.cyan(`\n📧 Dispatching AI Failure Report to: ${options.to}...`));
+      const result = await sendReportEmail({
+        to: options.to,
+        report,
+        subject: options.subject,
+        note: options.note,
+      });
+      if (result.success) {
+        console.log(chalk.green(`  ✓ ${result.message}`));
+        if (result.outboxPath) {
+          console.log(chalk.dim(`  📄 Outbox archive: ${result.outboxPath}`));
+        }
+      } else {
+        console.log(chalk.red(`  ❌ Failed: ${result.error}`));
+      }
+    } catch (error) {
+      console.error(chalk.red(`\n❌ ${error instanceof Error ? error.message : String(error)}`));
+      process.exit(1);
+    }
+  });
+
 async function runAnalysis(options: {
   input?: string;
   output?: string;
@@ -74,6 +116,8 @@ async function runAnalysis(options: {
   applyFix?: boolean;
   vision?: boolean;
   server?: boolean;
+  emailTo?: string;
+  emailNote?: string;
 }) {
   // ─── Resolve input file path ───────────────────────────────────────
   let resolvedInput = options.input;
@@ -91,7 +135,7 @@ async function runAnalysis(options: {
 
   const inputPath = resolve(resolvedInput);
   const outputPath = resolve(options.output || './output/report');
-  const format = (options.format || 'both') as 'md' | 'html' | 'both';
+  const format = (options.format || 'both') as ReportFormat;
 
   // ─── Resolve provider & model ──────────────────────────────────────
   let provider = (options.provider || 'anthropic').toLowerCase() as 'anthropic' | 'ollama';
@@ -174,7 +218,7 @@ async function runAnalysis(options: {
   writtenFiles.push(jsonPath);
   console.log(chalk.green(`  ✓ JSON report: ${jsonPath}`));
 
-  if (format === 'md' || format === 'both') {
+  if (format === 'md' || format === 'both' || format === 'all') {
     const mdPath = `${outputPath}.md`;
     const mdContent = generateMarkdownReport(report);
     await writeFile(mdPath, mdContent, 'utf-8');
@@ -182,7 +226,7 @@ async function runAnalysis(options: {
     console.log(chalk.green(`  ✓ Markdown report: ${mdPath}`));
   }
 
-  if (format === 'html' || format === 'both') {
+  if (format === 'html' || format === 'both' || format === 'all') {
     const htmlPath = `${outputPath}.html`;
     const htmlContent = generateHtmlReport(report);
     await writeFile(htmlPath, htmlContent, 'utf-8');
@@ -190,13 +234,33 @@ async function runAnalysis(options: {
     console.log(chalk.green(`  ✓ HTML report: ${htmlPath}`));
   }
 
-  // ─── Step 4: Optional Allure Attachment Injection ─────────────────
+  if (format === 'junit' || format === 'all') {
+    const junitPath = `${outputPath}-junit.xml`;
+    const junitContent = generateJUnitXML(report);
+    await writeFile(junitPath, junitContent, 'utf-8');
+    writtenFiles.push(junitPath);
+    console.log(chalk.green(`  ✓ JUnit XML report: ${junitPath}`));
+  }
+
+  if (format === 'github-summary' || format === 'all') {
+    const ghPath = `${outputPath}-github-summary.md`;
+    const ghContent = generateGitHubSummary(report);
+    await writeFile(ghPath, ghContent, 'utf-8');
+    writtenFiles.push(ghPath);
+    console.log(chalk.green(`  ✓ GitHub Actions summary: ${ghPath}`));
+  }
+
+  // ─── Step 4: Record Run in History DB ──────────────────────────────
+  const runId = recordAnalysisRun(report);
+  console.log(chalk.green(`  ✓ Run recorded in history: ${runId}`));
+
+  // ─── Step 5: Optional Allure Attachment Injection ─────────────────
   if (options.allureDir && existsSync(resolve(options.allureDir))) {
     const injected = injectAllureAttachments(resolve(options.allureDir), report);
     console.log(chalk.green(`  ✓ Injected AI Triage attachments into ${injected} Allure result file(s)`));
   }
 
-  // ─── Step 5: Optional Apply Code Fixes ─────────────────────────────
+  // ─── Step 6: Optional Apply Code Fixes ─────────────────────────────
   if (options.applyFix) {
     let appliedCount = 0;
     for (const a of report.analyses) {
@@ -205,6 +269,35 @@ async function runAnalysis(options: {
       }
     }
     console.log(chalk.green(`  ⚡ Applied AI code fix patches to ${appliedCount} test spec file(s) on disk`));
+  }
+
+  // ─── Step 7: Optional Notifications ────────────────────────────────
+  const notifyConfig = loadNotificationConfig();
+  if (notifyConfig.slack?.enabled || notifyConfig.email?.enabled) {
+    console.log(chalk.dim('\n  ─── Sending notifications ───'));
+    const notifyResult = await sendNotifications(report, notifyConfig);
+    if (notifyResult.slack?.success) console.log(chalk.green('  ✓ Slack notification sent'));
+    if (notifyResult.slack && !notifyResult.slack.success) console.log(chalk.yellow(`  ⚠ Slack: ${notifyResult.slack.error}`));
+    if (notifyResult.email?.success) console.log(chalk.green('  ✓ Email notification sent'));
+    if (notifyResult.email && !notifyResult.email.success) console.log(chalk.yellow(`  ⚠ Email: ${notifyResult.email.error}`));
+  }
+
+  // ─── Step 8: User-chosen Email Dispatch (--email-to) ───────────────
+  if (options.emailTo) {
+    console.log(chalk.dim('\n  ─── Sending report email to specified recipients ───'));
+    const emailResult = await sendReportEmail({
+      to: options.emailTo,
+      report,
+      note: options.emailNote,
+    });
+    if (emailResult.success) {
+      console.log(chalk.green(`  ✓ ${emailResult.message}`));
+      if (emailResult.outboxPath) {
+        console.log(chalk.dim(`    Archive: ${emailResult.outboxPath}`));
+      }
+    } else {
+      console.log(chalk.yellow(`  ⚠ Email: ${emailResult.error || emailResult.message}`));
+    }
   }
 
   // ─── Console Summary ──────────────────────────────────────────────

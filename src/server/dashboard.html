@@ -336,6 +336,27 @@
     .modal-body { padding: 1rem; overflow: auto; text-align: center; }
     .modal-img { max-width: 100%; max-height: 75vh; border-radius: 8px; border: 1px solid var(--border); }
 
+    /* Email Modal Styles */
+    .modal-email { width: 780px; max-width: 95vw; }
+    .email-chip {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      background: rgba(99,102,241,0.12); border: 1px solid rgba(99,102,241,0.3);
+      color: #a5b4fc; font-size: 0.75rem; font-weight: 600; padding: 0.25rem 0.65rem;
+      border-radius: 9999px; cursor: pointer; transition: var(--transition);
+    }
+    .email-chip:hover { background: rgba(99,102,241,0.25); color: #fff; transform: translateY(-1px); }
+    .email-tab-btn {
+      background: transparent; border: none; color: var(--text-dim); font-size: 0.85rem;
+      font-weight: 600; padding: 0.6rem 1rem; border-bottom: 2px solid transparent;
+      cursor: pointer; transition: var(--transition);
+    }
+    .email-tab-btn.active { color: #fff; border-bottom-color: var(--primary); }
+    .email-preview-wrap {
+      width: 100%; height: 380px; background: #06080d; border: 1px solid var(--border);
+      border-radius: 8px; overflow: hidden;
+    }
+    .email-preview-frame { width: 100%; height: 100%; border: none; }
+
     /* Flaky Table */
     .table-wrap {
       background: var(--bg-card); border: 1px solid var(--border);
@@ -490,6 +511,87 @@
       0% { transform: translateX(-100%); }
       100% { transform: translateX(400%); }
     }
+
+    /* ─── Modern UX Enhancements ─── */
+    .topbar-left { display: flex; flex-direction: column; gap: 0.2rem; }
+    .topbar-title-row { display: flex; align-items: center; gap: 0.8rem; }
+    .page-subtitle { font-size: 0.8rem; color: var(--text-dim); font-weight: 400; }
+    .system-status-pill {
+      display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.2rem 0.65rem;
+      border-radius: 999px; background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.3);
+      font-size: 0.72rem; color: #34d399; font-weight: 600;
+    }
+    .nav-step-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: rgba(255,255,255,0.08); font-size: 0.7rem; font-weight: 700;
+      color: var(--text-dim); margin-right: 0.4rem; flex-shrink: 0;
+    }
+    .nav-item.active .nav-step-num { background: var(--primary); color: #fff; }
+
+    /* Clean Actions Dropdown */
+    .dropdown { position: relative; display: inline-block; }
+    .dropdown-menu {
+      display: none; position: absolute; right: 0; top: calc(100% + 6px);
+      background: #0f131f; border: 1px solid rgba(255,255,255,0.12); border-radius: 10px;
+      min-width: 210px; box-shadow: 0 12px 36px rgba(0,0,0,0.7); z-index: 1000;
+      padding: 0.4rem; backdrop-filter: blur(16px);
+    }
+    .dropdown-menu.show { display: block; }
+    .dropdown-menu a {
+      display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.85rem;
+      border-radius: 6px; font-size: 0.82rem; color: var(--text-secondary);
+      text-decoration: none; transition: var(--transition);
+    }
+    .dropdown-menu a:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .dropdown-divider { height: 1px; background: var(--border); margin: 0.35rem 0; }
+
+    /* Welcome / Getting Started Banner */
+    .welcome-card {
+      background: linear-gradient(135deg, rgba(99,102,241,0.14) 0%, rgba(139,92,246,0.1) 45%, rgba(16,185,129,0.08) 100%);
+      border: 1px solid rgba(99,102,241,0.3); border-radius: var(--radius-lg);
+      padding: 1.6rem 2rem; margin-bottom: 2rem; position: relative;
+    }
+    .welcome-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 0.6rem; flex-wrap: wrap; }
+    .welcome-badge {
+      display: inline-block; padding: 0.2rem 0.65rem; border-radius: 999px;
+      background: rgba(99,102,241,0.2); border: 1px solid rgba(99,102,241,0.4);
+      color: #a5b4fc; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em;
+      margin-bottom: 0.5rem;
+    }
+    .welcome-card h3 { font-size: 1.3rem; font-weight: 800; color: #fff; margin-bottom: 0.4rem; }
+    .welcome-card p { font-size: 0.88rem; color: var(--text-secondary); line-height: 1.5; max-width: 820px; margin-bottom: 1.25rem; }
+    .welcome-actions { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; margin-bottom: 1.25rem; }
+    .welcome-steps-grid {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.75rem;
+      padding-top: 1.2rem; border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    @media (max-width: 1000px) {
+      .welcome-steps-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .w-step {
+      display: flex; align-items: flex-start; gap: 0.6rem;
+      background: rgba(6,8,13,0.5); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.75rem; cursor: pointer; transition: var(--transition);
+    }
+    .w-step:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .w-num {
+      width: 22px; height: 22px; border-radius: 50%; background: var(--primary-soft);
+      color: var(--primary-text); font-weight: 800; font-size: 0.75rem;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .w-info strong { display: block; font-size: 0.8rem; color: #fff; margin-bottom: 0.15rem; }
+    .w-info span { font-size: 0.72rem; color: var(--text-dim); line-height: 1.2; display: block; }
+
+    /* Page Tip Box */
+    .page-tip {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 0.8rem; background: rgba(99,102,241,0.07); border: 1px solid rgba(99,102,241,0.22);
+      border-radius: 10px; padding: 0.8rem 1.2rem; margin-bottom: 1.5rem;
+      font-size: 0.85rem; color: var(--primary-text);
+    }
+    .page-tip-left { display: flex; align-items: center; gap: 0.65rem; }
+    .page-tip-icon { font-size: 1.15rem; flex-shrink: 0; }
   </style>
 </head>
 <body>
@@ -501,46 +603,51 @@
       <h1>AI Failure Copilot <span>QA Root Cause Triage</span></h1>
     </div>
 
-    <div class="nav-section">Triage Views</div>
-    <div class="nav-item active" data-page="dashboard" onclick="showPage('dashboard')">
-      <span class="nav-icon">📊</span> Executive Dashboard
-    </div>
-    <div class="nav-item" data-page="failures" onclick="showPage('failures')">
-      <span class="nav-icon">🎯</span> Failure Triage
-      <span class="nav-badge" id="navFailureCount">—</span>
-    </div>
-    <div class="nav-item" data-page="flaky" onclick="showPage('flaky')">
-      <span class="nav-icon">📈</span> Flaky Analytics
-    </div>
-
-    <div class="nav-section" style="margin-top: 1rem;">Actions</div>
+    <div class="nav-section">🚀 Guided Workflow</div>
     <div class="nav-item" data-page="tests" onclick="showPage('tests')">
+      <span class="nav-step-num">1</span>
       <span class="nav-icon">🧪</span> Run Tests
       <span class="nav-badge nav-badge-green" id="navTestStatus" style="display:none;">●</span>
     </div>
+    <div class="nav-item" data-page="run" onclick="showPage('run')">
+      <span class="nav-step-num">2</span>
+      <span class="nav-icon">🤖</span> AI Analysis
+    </div>
+    <div class="nav-item" data-page="failures" onclick="showPage('failures')">
+      <span class="nav-step-num">3</span>
+      <span class="nav-icon">🎯</span> Review & Fix
+      <span class="nav-badge" id="navFailureCount">—</span>
+    </div>
     <div class="nav-item" data-page="verify" onclick="showPage('verify')">
+      <span class="nav-step-num">4</span>
       <span class="nav-icon">🔄</span> Verify Fixes
       <span class="nav-badge" id="navFixedCount" style="display:none; background: rgba(16, 185, 129, 0.2); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.4);">0</span>
     </div>
-    <div class="nav-item" data-page="run" onclick="showPage('run')">
-      <span class="nav-icon">▶</span> Run Analysis
-    </div>
     <div class="nav-item" data-page="reports" onclick="showPage('reports')">
+      <span class="nav-step-num">5</span>
       <span class="nav-icon">📑</span> Reports
     </div>
 
-    <div class="nav-section" style="margin-top: 1rem;">Deck & Guide</div>
+    <div class="nav-section" style="margin-top: 1rem;">📊 Overview & History</div>
+    <div class="nav-item active" data-page="dashboard" onclick="showPage('dashboard')">
+      <span class="nav-icon">📊</span> Executive Dashboard
+    </div>
+    <div class="nav-item" data-page="flaky" onclick="showPage('flaky')">
+      <span class="nav-icon">📈</span> Test Stability & Flaky
+    </div>
+
+    <div class="nav-section" style="margin-top: 1rem;">💡 Help & Presentation</div>
     <a class="nav-item" href="/presentation" target="_blank" style="text-decoration: none;">
-      <span class="nav-icon">📽️</span> Presentation Deck
+      <span class="nav-icon">📽️</span> Slide Deck
       <span class="nav-badge" style="background: rgba(99,102,241,0.2); color: #a5b4fc;">Live</span>
     </a>
     <a class="nav-item" href="/docs/POC_DOCUMENT.html" target="_blank" style="text-decoration: none;">
-      <span class="nav-icon">📄</span> POC Guide
+      <span class="nav-icon">📄</span> User Guide
     </a>
 
     <div class="sidebar-footer">
       <div style="font-size: 0.78rem; color: var(--text-dim);">
-        <span class="status-dot"></span> Ollama / Claude Active
+        <span class="status-dot"></span> Ollama Local AI Active
       </div>
       <div style="font-size: 0.7rem; color: var(--text-dim); margin-top: 0.3rem;">
         v0.1.0 • Playwright AI Agent
@@ -551,13 +658,33 @@
   <!-- ─── Main Content ─────────────────────────────────────────────────── -->
   <div class="main">
     <div class="topbar">
-      <h2 id="pageTitle">Executive Dashboard</h2>
+      <div class="topbar-left">
+        <div class="topbar-title-row">
+          <h2 id="pageTitle">Executive Dashboard</h2>
+          <span class="system-status-pill"><span class="status-dot"></span> Local Ollama Ready</span>
+        </div>
+        <div class="page-subtitle" id="pageSubtitle">High-level test health metrics, engineering ROI, and root-cause breakdown.</div>
+      </div>
       <div class="topbar-actions">
-        <a href="/presentation" target="_blank" class="btn btn-outline btn-sm" style="text-decoration:none; border-color: rgba(99,102,241,0.5); color: #a5b4fc;">📽️ Slide Deck</a>
-        <button class="btn btn-outline btn-sm" onclick="exportExecutiveDigest()">📄 Copy Executive Summary</button>
-        <button class="btn btn-outline btn-sm" onclick="refreshData()">↻ Refresh</button>
-        <button class="btn btn-outline btn-sm" style="border-color: rgba(239, 68, 68, 0.4); color: #f87171;" onclick="clearDashboard()" title="Clear previous test results and reset dashboard">🧹 Clear Dashboard</button>
-        <button class="btn btn-primary btn-sm" onclick="showPage('run')">▶ Run Analysis</button>
+        <button class="btn btn-success btn-sm" onclick="triggerRunTestsAndAnalyze()" title="Execute Playwright tests and immediately analyze any failures with AI">
+          ⚡ 1-Click Run & Analyze
+        </button>
+        <button class="btn btn-outline btn-sm" onclick="loadSampleDemo()" style="border-color: rgba(99,102,241,0.4); color: #a5b4fc;" title="Load realistic sample failure triage instantly without waiting">
+          🧪 Quick Demo
+        </button>
+        <div class="dropdown">
+          <button class="btn btn-outline btn-sm" onclick="toggleMoreMenu(event)">
+            ⚙️ Actions ▾
+          </button>
+          <div class="dropdown-menu" id="moreActionsMenu">
+            <a href="#" onclick="openEmailModal(); return false;">📧 Email Report</a>
+            <a href="#" onclick="exportExecutiveDigest(); return false;">📋 Copy Executive Summary</a>
+            <a href="/presentation" target="_blank">📽️ Presentation Deck</a>
+            <a href="#" onclick="refreshData(); return false;">↻ Refresh Data</a>
+            <div class="dropdown-divider"></div>
+            <a href="#" onclick="clearDashboard(); return false;" style="color: #f87171;">🧹 Reset / Clear Dashboard</a>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -566,57 +693,86 @@
       <!-- ═══ Dashboard Page ═══ -->
       <div class="page active" id="page-dashboard">
         
-        <!-- Workflow Overview -->
-        <div class="workflow-steps">
-          <div class="workflow-step" onclick="showPage('tests')">
-            <div class="step-icon">🧪</div>
-            <div class="step-title">1. Run Tests</div>
-            <div class="step-desc">Execute Playwright suite</div>
-            <span class="step-arrow">→</span>
+        <!-- Welcome & Quick-Start Hero Banner -->
+        <div class="welcome-card" id="welcomeHero">
+          <div class="welcome-header">
+            <div>
+              <span class="welcome-badge">🚀 FAST-START GUIDE</span>
+              <h3>Welcome to AI Failure Analysis Copilot</h3>
+            </div>
+            <span class="roi-badge">🔒 100% Local Inference • Zero Cloud API Costs</span>
           </div>
-          <div class="workflow-step" onclick="showPage('run')">
-            <div class="step-icon">🤖</div>
-            <div class="step-title">2. AI Analysis</div>
-            <div class="step-desc">Root cause triage</div>
-            <span class="step-arrow">→</span>
+          <p>
+            Automatically turn cryptic Playwright test traces and failure screenshots into clear root-cause diagnoses in <strong>~3 seconds</strong>. Inspect visual popups with computer vision and apply <strong>1-click code patches</strong> for broken locators and timing issues.
+          </p>
+          <div class="welcome-actions">
+            <button class="btn btn-success" onclick="triggerRunTestsAndAnalyze()">
+              ⚡ 1-Click: Run Suite & AI Triage
+            </button>
+            <button class="btn btn-outline" onclick="loadSampleDemo()" style="border-color: rgba(99,102,241,0.5); color: #a5b4fc;">
+              🧪 Explore Sample Demo (Instant)
+            </button>
+            <button class="btn btn-outline" onclick="showPage('tests')" style="border-color: rgba(139,92,246,0.5); color: #c4b5fd;">
+              🖥️ Watch Tests in Live Browser
+            </button>
           </div>
-          <div class="workflow-step" onclick="showPage('failures')">
-            <div class="step-icon">🔧</div>
-            <div class="step-title">3. Review & Fix</div>
-            <div class="step-desc">Apply code patches</div>
-            <span class="step-arrow">→</span>
-          </div>
-          <div class="workflow-step" onclick="showPage('verify')">
-            <div class="step-icon">🔄</div>
-            <div class="step-title">4. Verify Fixes</div>
-            <div class="step-desc">Targeted test validation</div>
-            <span class="step-arrow">→</span>
-          </div>
-          <div class="workflow-step" onclick="showPage('reports')">
-            <div class="step-icon">📑</div>
-            <div class="step-title">5. Reports</div>
-            <div class="step-desc">Export & share</div>
+          <div class="welcome-steps-grid">
+            <div class="w-step" onclick="showPage('tests')" title="Step 1: Execute Playwright suite">
+              <div class="w-num">1</div>
+              <div class="w-info">
+                <strong>Run Tests</strong>
+                <span>Playwright headless or live UI</span>
+              </div>
+            </div>
+            <div class="w-step" onclick="showPage('run')" title="Step 2: AI failure triage">
+              <div class="w-num">2</div>
+              <div class="w-info">
+                <strong>AI Analysis</strong>
+                <span>Root-cause triage in ~3s</span>
+              </div>
+            </div>
+            <div class="w-step" onclick="showPage('failures')" title="Step 3: Review diagnoses & apply diffs">
+              <div class="w-num">3</div>
+              <div class="w-info">
+                <strong>Review & Fix</strong>
+                <span>Screenshots + 1-click diffs</span>
+              </div>
+            </div>
+            <div class="w-step" onclick="showPage('verify')" title="Step 4: Fast targeted re-test">
+              <div class="w-num">4</div>
+              <div class="w-info">
+                <strong>Verify Fixes</strong>
+                <span>Targeted fast re-validation</span>
+              </div>
+            </div>
+            <div class="w-step" onclick="showPage('reports')" title="Step 5: Export HTML/MD/Email">
+              <div class="w-num">5</div>
+              <div class="w-info">
+                <strong>Share Reports</strong>
+                <span>HTML, Markdown & Email</span>
+              </div>
+            </div>
           </div>
         </div>
 
-        <!-- Executive ROI Banner -->
+        <!-- Executive Impact & Time Saved Banner -->
         <div class="roi-banner">
           <div class="roi-header">
-            <div class="roi-title">⚡ Executive Business Impact & Engineering ROI</div>
-            <div class="roi-badge">🔒 100% Local Inference • Zero Cloud API Costs</div>
+            <div class="roi-title">⚡ Engineering Impact & Time Saved</div>
+            <div class="roi-badge">⏱️ ~10 min Saved Per Triaged Test</div>
           </div>
           <div class="roi-grid">
             <div class="roi-item">
               <div class="roi-value" id="roiTimeSaved" style="color: var(--primary-text);">— hrs</div>
-              <div class="roi-desc">Manual Triage Saved (~10m/failure)</div>
+              <div class="roi-desc">Hours Saved vs. Manual Triage</div>
             </div>
             <div class="roi-item">
               <div class="roi-value" id="roiFixRate" style="color: var(--cyan);">—%</div>
-              <div class="roi-desc">Self-Healing Patch Coverage</div>
+              <div class="roi-desc">Auto-Fix Availability (1-Click Patch)</div>
             </div>
             <div class="roi-item">
               <div class="roi-value" id="roiSpeed" style="color: var(--amber);">< 3 sec</div>
-              <div class="roi-desc">Avg AI Triage Speed / Failure</div>
+              <div class="roi-desc">Average AI Diagnosis Speed</div>
             </div>
           </div>
           <div class="roi-footer">
@@ -627,22 +783,22 @@
 
         <div class="metrics-row">
           <div class="metric-card">
-            <div class="metric-label">Total Tests</div>
+            <div class="metric-label">Total Tests Evaluated</div>
             <div class="metric-val" id="metricTotal" style="color: var(--text);">—</div>
             <div class="metric-sub">in latest run</div>
           </div>
           <div class="metric-card">
-            <div class="metric-label">Failures Triaged</div>
+            <div class="metric-label">Failures Analyzed</div>
             <div class="metric-val" id="metricFailures" style="color: var(--red);">—</div>
             <div class="metric-sub">AI-classified root causes</div>
           </div>
           <div class="metric-card">
-            <div class="metric-label">Pass Rate</div>
+            <div class="metric-label">Suite Pass Rate</div>
             <div class="metric-val" id="metricPassRate" style="color: var(--green);">—</div>
             <div class="metric-sub">automated test success</div>
           </div>
           <div class="metric-card">
-            <div class="metric-label">Flaky Tests</div>
+            <div class="metric-label">Unstable / Flaky Tests</div>
             <div class="metric-val" id="metricFlaky" style="color: var(--amber);">—</div>
             <div class="metric-sub">historically unstable</div>
           </div>
@@ -650,11 +806,11 @@
 
         <div class="chart-section">
           <div class="chart-card">
-            <h3>🎯 Root Cause Taxonomy Distribution</h3>
+            <h3>🎯 Why Tests Failed (Root Cause Breakdown)</h3>
             <div id="distChart"></div>
           </div>
           <div class="chart-card">
-            <h3>🔥 Priority Failures Requiring Review</h3>
+            <h3>🔥 Priority Failures Requiring Attention</h3>
             <div id="topFailures"></div>
           </div>
         </div>
@@ -662,6 +818,14 @@
 
       <!-- ═══ Failures Page ═══ -->
       <div class="page" id="page-failures">
+        <div class="page-tip">
+          <div class="page-tip-left">
+            <span class="page-tip-icon">💡</span>
+            <span><strong>How Triage Works:</strong> AI classifies each failure into genuine app bugs, broken locators, or timeouts. Click <strong>"⚡ Apply Fix to Disk"</strong> on any card to safely patch test code with automatic <code>.bak</code> rollback.</span>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="showPage('verify')">Verify Fixes →</button>
+        </div>
+
         <!-- Toolbar: Search & Bulk Action -->
         <div class="triage-toolbar">
           <div class="search-box">
@@ -695,25 +859,32 @@
 
       <!-- ═══ Run Tests Page ═══ -->
       <div class="page" id="page-tests">
+        <div class="page-tip">
+          <div class="page-tip-left">
+            <span class="page-tip-icon">💡</span>
+            <span><strong>Recommended Workflow:</strong> Click <strong>"⚡ Run Tests & Analyze"</strong> below to run Playwright and automatically diagnose any failed tests with local AI in a single step. Choose <strong>"🖥️ Run Headed"</strong> to watch the browser UI open live!</span>
+          </div>
+        </div>
+
         <div class="test-runner-panel">
           <h3>🧪 Run Playwright Tests</h3>
-          <p class="desc">Execute the Playwright test suite directly from the browser. Live console output streams below in real-time.</p>
+          <p class="desc">Execute your Playwright test suite. Live console output and execution videos stream below in real-time.</p>
 
           <div class="test-runner-actions">
-            <button class="btn btn-primary" id="btnRunTests" onclick="triggerTestRun()">
-              🚀 Run All Tests
+            <button class="btn btn-success" id="btnRunTestsAndAnalyzeTestsTab" onclick="triggerRunTestsAndAnalyze()" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+              ⚡ Run Tests & Analyze (Recommended)
             </button>
             <button class="btn" id="btnRunTestsHeaded" onclick="triggerTestRun(true)" style="background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%); color: #fff;">
-              🖥️ Run Headed (Live Preview)
+              🖥️ Run Headed (Watch Live UI)
             </button>
-            <button class="btn btn-success" id="btnRunTestsAndAnalyzeTestsTab" onclick="triggerRunTestsAndAnalyze()" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
-              ⚡ Run Tests & Analyze (1-Click)
+            <button class="btn btn-primary" id="btnRunTests" onclick="triggerTestRun()">
+              🚀 Run Headless
             </button>
             <button class="btn btn-danger btn-sm" id="btnStopTests" onclick="stopTestRun()" style="display:none;">
               ⏹ Stop Tests
             </button>
             <button class="btn btn-outline btn-sm" style="border-color: rgba(239, 68, 68, 0.4); color: #f87171;" onclick="clearDashboard()" title="Clear previous results">
-              🧹 Clear Previous Results
+              🧹 Clear Results
             </button>
             <span class="test-status-indicator test-status-idle" id="testStatusBadge">● Idle</span>
           </div>
@@ -782,6 +953,13 @@ Tests output and status updates will stream here in real-time.</div>
 
       <!-- ═══ Verify Fixed Tests Page ═══ -->
       <div class="page" id="page-verify">
+        <div class="page-tip">
+          <div class="page-tip-left">
+            <span class="page-tip-icon">💡</span>
+            <span><strong>Targeted Fast Verification:</strong> Runs Playwright ONLY on the test spec files where code patches were applied, verifying your fixes in seconds without waiting for the full suite.</span>
+          </div>
+        </div>
+
         <div class="test-runner-panel" style="margin-bottom: 1.5rem;">
           <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
             <div>
@@ -860,6 +1038,13 @@ Click "⚡ Verify All Fixed Tests" or "▶ Verify This Test" below to run Playwr
 
       <!-- ═══ Run Analysis Page ═══ -->
       <div class="page" id="page-run">
+        <div class="page-tip">
+          <div class="page-tip-left">
+            <span class="page-tip-icon">💡</span>
+            <span><strong>Offline & Zero Cost:</strong> Uses your local Ollama LLM (<code>qwen3</code>) to inspect Playwright traces & screenshots. Everything stays local with zero data sent to external clouds.</span>
+          </div>
+        </div>
+
         <div class="run-panel">
           <h3>▶ Run AI Failure Analysis</h3>
           <p class="desc">Trigger a new analysis run against your Playwright test results using the local Ollama LLM or Claude API.</p>
@@ -957,12 +1142,32 @@ Click "⚡ Verify All Fixed Tests" or "▶ Verify This Test" below to run Playwr
               <button class="btn btn-outline btn-sm" onclick="openReport('real-test-report.md', 'md')">
                 📝 View Markdown
               </button>
+              <button class="btn btn-outline btn-sm" onclick="openEmailModal('real-test-report.json')" style="border-color: rgba(99,102,241,0.5); color: #c4b5fd;">
+                📧 Email Report
+              </button>
             </div>
           </div>
         </div>
 
         <div class="reports-grid" id="reportsGrid">
           <div class="empty-state"><div class="empty-icon">📑</div><p>Loading reports...</p></div>
+        </div>
+
+        <!-- Dispatched Emails & Outbox Archive -->
+        <div id="emailOutboxSection" style="margin-top: 2.5rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <div>
+              <h4 style="font-size: 1rem; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 0.5rem;">
+                <span>📬 Dispatched Email Reports & Outbox Archive</span>
+                <span id="outboxCountBadge" style="background: rgba(99,102,241,0.2); color: #a5b4fc; font-size: 0.72rem; padding: 0.15rem 0.55rem; border-radius: 999px;">0</span>
+              </h4>
+              <p style="color: var(--text-dim); font-size: 0.8rem;">Audit log of all reports sent to users or archived locally.</p>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="loadEmailHistory()">↻ Refresh Outbox</button>
+          </div>
+          <div id="emailHistoryTable" style="background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden;">
+            <div class="empty-state" style="padding: 2rem;"><p>Loading outbox history...</p></div>
+          </div>
         </div>
       </div>
 
@@ -982,6 +1187,148 @@ Click "⚡ Verify All Fixed Tests" or "▶ Verify This Test" below to run Playwr
     </div>
   </div>
 
+  <!-- Email Report Modal -->
+  <div class="modal-overlay" id="emailReportModal" onclick="closeEmailModal(event)">
+    <div class="modal-content modal-email" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3 style="display: flex; align-items: center; gap: 0.5rem;">
+          <span>📧 Send AI Failure Report via Email</span>
+        </h3>
+        <button class="modal-close" onclick="closeEmailModal()">✕</button>
+      </div>
+
+      <div style="display: flex; border-bottom: 1px solid var(--border); background: rgba(0,0,0,0.2); padding: 0 1.5rem;">
+        <button class="email-tab-btn active" id="tabEmailCompose" onclick="switchEmailTab('compose')">✏️ Compose Message</button>
+        <button class="email-tab-btn" id="tabEmailPreview" onclick="switchEmailTab('preview')">👁️ Live HTML Preview</button>
+      </div>
+
+      <!-- Compose View -->
+      <div id="emailViewCompose" style="padding: 1.5rem; overflow-y: auto; max-height: calc(85vh - 140px);">
+        
+        <!-- Sender Email & SMTP Settings Toggle -->
+        <div class="form-group">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+            <label class="form-label" style="margin-bottom: 0;">Sender Email (From) *</label>
+            <a href="#" onclick="toggleSmtpDrawer(); return false;" style="font-size: 0.76rem; color: #a5b4fc; text-decoration: underline; display: flex; align-items: center; gap: 0.35rem;">
+              <span>⚙️ SMTP Server Settings</span>
+              <span id="smtpStatusPill" style="font-size: 0.65rem; padding: 1px 7px; border-radius: 999px; background: rgba(148,163,184,0.15); color: var(--text-dim); font-weight: 600;">Outbox Mode</span>
+            </a>
+          </div>
+          <input class="form-input" id="emailSender" type="text" value="alerts@myteam.com" placeholder="e.g. alerts@myteam.com or your-email@gmail.com" />
+        </div>
+
+        <!-- Collapsible SMTP Config Drawer -->
+        <div id="smtpConfigDrawer" style="display: none; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(99,102,241,0.35); border-radius: 10px; padding: 1.2rem; margin-bottom: 1.25rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem;">
+            <div style="font-size: 0.85rem; font-weight: 700; color: #fff;">⚙️ Live SMTP Server Configuration (Direct Internet Email)</div>
+            <div style="display: flex; gap: 0.4rem;">
+              <button type="button" class="btn btn-outline btn-sm" style="font-size: 0.72rem; padding: 2px 7px;" onclick="setSmtpPreset('gmail')">Gmail</button>
+              <button type="button" class="btn btn-outline btn-sm" style="font-size: 0.72rem; padding: 2px 7px;" onclick="setSmtpPreset('outlook')">Outlook 365</button>
+              <button type="button" class="btn btn-outline btn-sm" style="font-size: 0.72rem; padding: 2px 7px;" onclick="setSmtpPreset('custom')">Custom</button>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group" style="margin-bottom: 0.8rem;">
+              <label class="form-label" style="font-size: 0.72rem;">SMTP Host</label>
+              <input class="form-input" id="smtpHostInput" type="text" value="smtp.gmail.com" />
+            </div>
+            <div class="form-group" style="margin-bottom: 0.8rem;">
+              <label class="form-label" style="font-size: 0.72rem;">Port</label>
+              <input class="form-input" id="smtpPortInput" type="number" value="587" />
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom: 0.8rem;">
+            <label class="form-label" style="font-size: 0.72rem;">App Password / Token</label>
+            <input class="form-input" id="smtpPasswordInput" type="password" placeholder="Google App Password or SMTP token" />
+            <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 0.3rem;">
+              💡 For Gmail: Use an <strong>App Password</strong> (from Google Account → Security → 2-Step Verification → App passwords).
+            </div>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.6rem; padding-top: 0.8rem; border-top: 1px solid var(--border);">
+            <label class="form-check" style="font-size: 0.78rem;">
+              <input type="checkbox" id="smtpEnableCheck" /> Enable Live SMTP Delivery
+            </label>
+            <div style="display: flex; gap: 0.5rem;">
+              <button type="button" class="btn btn-primary btn-sm" id="btnSaveSmtpConfig" onclick="saveSmtpConfigAction()">💾 Save Settings to .env</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recipient Field -->
+        <div class="form-group">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+            <label class="form-label" style="margin-bottom: 0;">Recipient Email(s) *</label>
+            <span style="font-size: 0.75rem; color: var(--text-dim);">Separate multiple with commas</span>
+          </div>
+          <input class="form-input" id="emailRecipients" type="text" placeholder="e.g. qa-team@company.com, dev-lead@company.com" />
+          
+          <!-- Quick Preset Chips -->
+          <div style="display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; margin-top: 0.5rem;">
+            <span style="font-size: 0.72rem; color: var(--text-dim);">Quick Add:</span>
+            <button type="button" class="email-chip" onclick="addRecipientChip('qa-team@myteam.com')">+ QA Team</button>
+            <button type="button" class="email-chip" onclick="addRecipientChip('dev-lead@myteam.com')">+ Dev Lead</button>
+            <button type="button" class="email-chip" onclick="addRecipientChip('eng-manager@myteam.com')">+ Engineering Manager</button>
+            <button type="button" class="email-chip" onclick="addRecipientChip('release-ops@myteam.com')">+ Release Ops</button>
+          </div>
+        </div>
+
+        <!-- Subject Field -->
+        <div class="form-group">
+          <label class="form-label">Email Subject</label>
+          <input class="form-input" id="emailSubject" type="text" placeholder="Subject line" />
+        </div>
+
+        <div class="form-row">
+          <!-- Report Selector -->
+          <div class="form-group">
+            <label class="form-label">Select Report</label>
+            <select class="form-select" id="emailReportSelect">
+              <option value="latest" selected>⚡ Latest Analysis Run (Active)</option>
+            </select>
+          </div>
+          <!-- Delivery Mode Note -->
+          <div class="form-group">
+            <label class="form-label">Delivery Channel</label>
+            <div style="padding: 0.6rem 0.9rem; background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px; font-size: 0.8rem; color: var(--text-secondary); display: flex; align-items: center; gap: 0.5rem;">
+              <span style="color: #10b981;">●</span> Dual Delivery: SMTP + Local Outbox Archive
+            </div>
+          </div>
+        </div>
+
+        <!-- Personal Note -->
+        <div class="form-group" style="margin-bottom: 0.5rem;">
+          <label class="form-label">Personal Note / Context for Recipients (Optional)</label>
+          <textarea class="form-input" id="emailNote" rows="3" style="resize: vertical;" placeholder="e.g. Hi team, please review these 3 locator failures before tonight's staging release. AI code patches are ready."></textarea>
+        </div>
+
+      </div>
+
+      <!-- Preview View -->
+      <div id="emailViewPreview" style="padding: 1rem 1.5rem; display: none; overflow-y: auto; max-height: calc(85vh - 140px);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem;">
+          <span style="font-size: 0.78rem; color: var(--text-dim);">Live Responsive HTML Email Preview:</span>
+          <button class="btn btn-outline btn-sm" onclick="renderEmailPreview()" style="font-size: 0.75rem; padding: 2px 8px;">↻ Re-render</button>
+        </div>
+        <div class="email-preview-wrap">
+          <iframe id="emailPreviewFrame" class="email-preview-frame"></iframe>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; border-top: 1px solid var(--border); background: rgba(12,15,24,0.7);">
+        <div style="font-size: 0.75rem; color: var(--text-dim);" id="emailModalStatus">
+          Ready to dispatch.
+        </div>
+        <div style="display: flex; gap: 0.75rem;">
+          <button class="btn btn-outline btn-sm" onclick="closeEmailModal()">Cancel</button>
+          <button class="btn btn-primary btn-sm" id="btnSendReportEmail" onclick="sendReportEmailAction()">
+            🚀 Send Report Email
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div class="toast" id="toast"></div>
 
@@ -997,22 +1344,73 @@ Click "⚡ Verify All Fixed Tests" or "▶ Verify This Test" below to run Playwr
     function showPage(pageId) {
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-      document.getElementById('page-' + pageId).classList.add('active');
+      document.getElementById('page-' + pageId)?.classList.add('active');
       document.querySelector(`.nav-item[data-page="${pageId}"]`)?.classList.add('active');
+      
       const titles = {
         dashboard: 'Executive Dashboard',
-        failures: 'Failure Triage',
-        flaky: 'Flaky Test Analytics',
-        run: 'Run Analysis',
-        tests: 'Run Playwright Tests',
-        verify: 'Verify Fixed Tests',
-        reports: 'Reports',
+        tests: '1. Run Playwright Tests',
+        run: '2. Run AI Analysis',
+        failures: '3. Review Failures & Fixes',
+        verify: '4. Verify Fixed Tests',
+        reports: '5. Triage Reports',
+        flaky: 'Test Stability & Flaky Tests',
       };
+      const subtitles = {
+        dashboard: 'High-level test health metrics, engineering ROI, and root-cause breakdown.',
+        tests: 'Step 1: Execute your Playwright test suite in headless mode or live headed preview.',
+        run: 'Step 2: Trigger AI diagnosis using local Ollama (qwen3) to categorize root causes in ~3 seconds.',
+        failures: 'Step 3: Review why tests broke, inspect failure screenshots, and apply 1-click self-healing code fixes.',
+        verify: 'Step 4: Fast targeted re-test running ONLY the tests where code fixes were applied.',
+        reports: 'Step 5: Browse and share standalone interactive HTML reports, PR Markdown summaries, and email alerts.',
+        flaky: 'Track historically unstable tests and view 0–100% stability scores stored in SQLite history.',
+      };
+      
       document.getElementById('pageTitle').textContent = titles[pageId] || 'Executive Dashboard';
+      const subEl = document.getElementById('pageSubtitle');
+      if (subEl) subEl.textContent = subtitles[pageId] || '';
+
       if (pageId === 'reports') loadReports();
       if (pageId === 'run') checkInputFileStatus();
       if (pageId === 'tests') loadTestVideos();
       if (pageId === 'verify') loadFixedTests();
+    }
+
+    // ── Actions Menu & Quick Demo ──
+    function toggleMoreMenu(event) {
+      if (event) event.stopPropagation();
+      const menu = document.getElementById('moreActionsMenu');
+      if (menu) menu.classList.toggle('show');
+    }
+
+    window.addEventListener('click', () => {
+      const menu = document.getElementById('moreActionsMenu');
+      if (menu && menu.classList.contains('show')) {
+        menu.classList.remove('show');
+      }
+    });
+
+    async function loadSampleDemo() {
+      showToast('⚡ Loading realistic sample failure demo...', 'info');
+      try {
+        const res = await fetch('/api/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ input: './fixtures/sample-playwright-results.json', dryRun: true }),
+        });
+        const data = await res.json();
+        if (data.success && data.report) {
+          reportData = data.report;
+          renderDashboard();
+          renderFailures();
+          showToast('🎉 Demo loaded! Failures triaged with AI diagnoses & 1-click fixes.', 'success');
+          showPage('failures');
+        } else {
+          showToast('Failed to load demo: ' + (data.error || 'Unknown error'), 'error');
+        }
+      } catch (err) {
+        showToast('Network error: ' + err.message, 'error');
+      }
     }
 
     function showToast(msg, type = 'info') {
@@ -1075,8 +1473,24 @@ Click "⚡ Verify All Fixed Tests" or "▶ Verify This Test" below to run Playwr
         document.getElementById('roiTimeSaved').textContent = '— hrs';
         document.getElementById('roiFixRate').textContent = '—%';
         document.getElementById('fixableCount').textContent = '0';
-        document.getElementById('distChart').innerHTML = '<div style="color:var(--text-dim);font-size:0.85rem;padding:2.5rem 1rem;text-align:center;">✨ Clean state — No failure taxonomy.<br>Run tests or analysis to populate.</div>';
-        document.getElementById('topFailures').innerHTML = '<div style="color:var(--text-dim);font-size:0.85rem;padding:2.5rem 1rem;text-align:center;">✨ Clean state — No pending failures.</div>';
+        document.getElementById('distChart').innerHTML = `
+          <div style="color:var(--text-dim);font-size:0.85rem;padding:2rem 1rem;text-align:center;">
+            <div style="font-size: 1.8rem; margin-bottom: 0.5rem;">🎯</div>
+            <div style="font-weight: 600; color: #fff; margin-bottom: 0.35rem;">No Test Failures to Display</div>
+            <p style="margin-bottom: 1rem; font-size: 0.82rem;">Click <strong>"⚡ 1-Click Run & Analyze"</strong> to run your suite, or <strong>"🧪 Quick Demo"</strong> to explore sample AI triage instantly.</p>
+            <div style="display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap;">
+              <button class="btn btn-success btn-sm" onclick="triggerRunTestsAndAnalyze()">⚡ Run Tests & Analyze</button>
+              <button class="btn btn-outline btn-sm" onclick="loadSampleDemo()">🧪 Load Quick Demo</button>
+            </div>
+          </div>
+        `;
+        document.getElementById('topFailures').innerHTML = `
+          <div style="color:var(--text-dim);font-size:0.85rem;padding:2.5rem 1rem;text-align:center;">
+            <div style="font-size: 1.8rem; margin-bottom: 0.5rem;">✨</div>
+            <div style="font-weight: 600; color: #fff; margin-bottom: 0.35rem;">Ready for Execution</div>
+            <p style="font-size: 0.82rem;">No failing tests recorded. Run Playwright to start triaging failures.</p>
+          </div>
+        `;
         renderFilterPills();
         return;
       }
@@ -2035,6 +2449,9 @@ _Generated by AI Failure Analysis Copilot_`;
               <button class="btn btn-outline btn-sm" onclick="event.stopPropagation(); downloadReport('${r.filename}')" title="Download report file">
                 💾
               </button>
+              <button class="btn btn-outline btn-sm" onclick="event.stopPropagation(); openEmailModal('${r.filename}')" title="Email this report to chosen recipients" style="border-color: rgba(99,102,241,0.4); color: #a5b4fc;">
+                📧
+              </button>
               <button class="btn btn-outline btn-sm" style="border-color: rgba(239, 68, 68, 0.3); color: #f87171;" onclick="event.stopPropagation(); deleteReport('${r.filename}')" title="Delete report">
                 🗑
               </button>
@@ -2044,6 +2461,7 @@ _Generated by AI Failure Analysis Copilot_`;
       } catch (err) {
         grid.innerHTML = `<div class="empty-state"><div class="empty-icon">❌</div><p>Failed to load reports: ${err.message}</p></div>`;
       }
+      loadEmailHistory();
     }
 
     function openReport(filename, ext) {
@@ -2087,6 +2505,7 @@ _Generated by AI Failure Analysis Copilot_`;
       renderFailures();
       renderFlaky();
       loadFixedTests();
+      loadEmailHistory();
     })();
     // ══════════════════════════════════════════════════════════════════
     // ── Live Execution Video Replay ──
@@ -2431,6 +2850,337 @@ _Generated by AI Failure Analysis Copilot_`;
         loadFixedTests();
         showToast('Verification list cleared', 'info');
       } catch {}
+    }
+
+    // ══════════════════════════════════════════════════════════════════
+    // ── Email Reporting Functionality ──
+    // ══════════════════════════════════════════════════════════════════
+
+    async function openEmailModal(selectedReportFilename = null) {
+      const modal = document.getElementById('emailReportModal');
+      const inputSender = document.getElementById('emailSender');
+      const inputRecipients = document.getElementById('emailRecipients');
+      const inputSubject = document.getElementById('emailSubject');
+      const inputNote = document.getElementById('emailNote');
+      const selectReport = document.getElementById('emailReportSelect');
+      const statusEl = document.getElementById('emailModalStatus');
+      const smtpStatusPill = document.getElementById('smtpStatusPill');
+
+      // Populate default subject based on current report
+      const fails = reportData?.totalFailures ?? 0;
+      const total = reportData?.totalTests ?? 0;
+      const passRate = total > 0 ? ((total - fails) / total * 100).toFixed(1) : '100.0';
+      const statusText = fails === 0 ? '✅ All Tests Passed' : `🚨 ${fails} Test Failure(s) Detected`;
+
+      inputSubject.value = `[AI Triage Report] ${statusText} — Pass Rate ${passRate}%`;
+      statusEl.textContent = 'Ready to dispatch.';
+      statusEl.style.color = 'var(--text-dim)';
+
+      // Fetch current notification/email config
+      try {
+        const cfgRes = await fetch('/api/notifications/config');
+        if (cfgRes.ok) {
+          const cfg = await cfgRes.json();
+          if (cfg.email?.from) inputSender.value = cfg.email.from;
+          if (cfg.email?.smtpHost) document.getElementById('smtpHostInput').value = cfg.email.smtpHost;
+          if (cfg.email?.smtpPort) document.getElementById('smtpPortInput').value = cfg.email.smtpPort;
+          document.getElementById('smtpEnableCheck').checked = !!cfg.email?.enabled;
+
+          if (cfg.email?.enabled && cfg.email?.configured) {
+            smtpStatusPill.textContent = '✅ SMTP Active';
+            smtpStatusPill.style.background = 'rgba(16,185,129,0.2)';
+            smtpStatusPill.style.color = '#34d399';
+          } else {
+            smtpStatusPill.textContent = '📂 Outbox Mode';
+            smtpStatusPill.style.background = 'rgba(148,163,184,0.15)';
+            smtpStatusPill.style.color = 'var(--text-dim)';
+          }
+        }
+      } catch {}
+
+      // Populate report selector
+      try {
+        const res = await fetch('/api/reports');
+        if (res.ok) {
+          const data = await res.json();
+          const reports = (data.reports || []).filter(r => r.extension === 'json');
+          selectReport.innerHTML = '<option value="latest" selected>⚡ Latest Analysis Run (Active)</option>' +
+            reports.map(r => `<option value="${r.filename}">📊 ${r.filename}</option>`).join('');
+
+          if (selectedReportFilename) {
+            const match = reports.find(r => r.filename === selectedReportFilename || r.filename.replace('.json', '') === selectedReportFilename.replace('.html', '').replace('.md', ''));
+            if (match) selectReport.value = match.filename;
+          }
+        }
+      } catch {}
+
+      switchEmailTab('compose');
+      modal.classList.add('open');
+      inputRecipients.focus();
+    }
+
+    function toggleSmtpDrawer() {
+      const drawer = document.getElementById('smtpConfigDrawer');
+      drawer.style.display = drawer.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function setSmtpPreset(type) {
+      const hostInput = document.getElementById('smtpHostInput');
+      const portInput = document.getElementById('smtpPortInput');
+      if (type === 'gmail') {
+        hostInput.value = 'smtp.gmail.com';
+        portInput.value = '587';
+      } else if (type === 'outlook') {
+        hostInput.value = 'smtp.office365.com';
+        portInput.value = '587';
+      } else {
+        hostInput.value = '';
+        portInput.value = '587';
+      }
+    }
+
+    async function saveSmtpConfigAction() {
+      const btn = document.getElementById('btnSaveSmtpConfig');
+      const from = document.getElementById('emailSender').value.trim();
+      const smtpHost = document.getElementById('smtpHostInput').value.trim();
+      const smtpPort = document.getElementById('smtpPortInput').value.trim();
+      const password = document.getElementById('smtpPasswordInput').value.trim();
+      const enabled = document.getElementById('smtpEnableCheck').checked;
+      const statusPill = document.getElementById('smtpStatusPill');
+
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      try {
+        const res = await fetch('/api/notifications/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ from, smtpHost, smtpPort, password, enabled }),
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast('Settings saved to .env!', 'success');
+          if (enabled && password) {
+            statusPill.textContent = '✅ SMTP Active';
+            statusPill.style.background = 'rgba(16,185,129,0.2)';
+            statusPill.style.color = '#34d399';
+          } else {
+            statusPill.textContent = '📂 Outbox Mode';
+            statusPill.style.background = 'rgba(148,163,184,0.15)';
+            statusPill.style.color = 'var(--text-dim)';
+          }
+          toggleSmtpDrawer();
+        } else {
+          showToast('Failed to save settings: ' + data.error, 'error');
+        }
+      } catch (err) {
+        showToast('Error saving settings: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '💾 Save Settings to .env';
+      }
+    }
+
+    function closeEmailModal(event) {
+      if (event && event.target && event.target !== document.getElementById('emailReportModal') && !event.target.classList.contains('modal-close')) {
+        return;
+      }
+      document.getElementById('emailReportModal').classList.remove('open');
+    }
+
+    function addRecipientChip(email) {
+      const input = document.getElementById('emailRecipients');
+      const current = input.value.trim();
+      if (!current) {
+        input.value = email;
+      } else {
+        const list = current.split(/[,;\s]+/).map(s => s.trim()).filter(Boolean);
+        if (!list.includes(email)) {
+          input.value = current + ', ' + email;
+        }
+      }
+      input.focus();
+    }
+
+    function switchEmailTab(tab) {
+      const btnCompose = document.getElementById('tabEmailCompose');
+      const btnPreview = document.getElementById('tabEmailPreview');
+      const viewCompose = document.getElementById('emailViewCompose');
+      const viewPreview = document.getElementById('emailViewPreview');
+
+      if (tab === 'compose') {
+        btnCompose.classList.add('active');
+        btnPreview.classList.remove('active');
+        viewCompose.style.display = 'block';
+        viewPreview.style.display = 'none';
+      } else {
+        btnCompose.classList.remove('active');
+        btnPreview.classList.add('active');
+        viewCompose.style.display = 'none';
+        viewPreview.style.display = 'block';
+        renderEmailPreview();
+      }
+    }
+
+    async function renderEmailPreview() {
+      const frame = document.getElementById('emailPreviewFrame');
+      const note = document.getElementById('emailNote').value;
+      const subject = document.getElementById('emailSubject').value;
+      const reportSelect = document.getElementById('emailReportSelect').value;
+      const reportFile = reportSelect !== 'latest' ? reportSelect : undefined;
+
+      try {
+        const res = await fetch('/api/reports/email/preview', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ note, subject, reportFile }),
+        });
+        const data = await res.json();
+        if (data.html) {
+          frame.srcdoc = data.html;
+        }
+      } catch (err) {
+        frame.srcdoc = `<div style="color:red;padding:1rem;">Failed to load preview: ${err.message}</div>`;
+      }
+    }
+
+    async function sendReportEmailAction() {
+      const inputRecipients = document.getElementById('emailRecipients');
+      const inputSubject = document.getElementById('emailSubject');
+      const inputNote = document.getElementById('emailNote');
+      const selectReport = document.getElementById('emailReportSelect');
+      const btnSend = document.getElementById('btnSendReportEmail');
+      const statusEl = document.getElementById('emailModalStatus');
+
+      const to = inputRecipients.value.trim();
+      if (!to) {
+        showToast('Please enter at least one recipient email address.', 'error');
+        inputRecipients.focus();
+        return;
+      }
+
+      btnSend.disabled = true;
+      btnSend.innerHTML = '<span class="spinner"></span> Dispatching...';
+      statusEl.textContent = `Sending to ${to}...`;
+      statusEl.style.color = '#a5b4fc';
+
+      const reportFile = selectReport.value !== 'latest' ? selectReport.value : undefined;
+
+      try {
+        const res = await fetch('/api/reports/email', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            from: document.getElementById('emailSender')?.value.trim(),
+            to,
+            subject: inputSubject.value.trim(),
+            note: inputNote.value.trim(),
+            reportFile,
+          }),
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+          const modeLabel = data.mode === 'smtp' ? '✅ Delivered via SMTP' : '📂 Saved to Outbox Archive';
+          showToast(`📧 Report email sent! (${modeLabel})`, 'success');
+          statusEl.textContent = `✓ ${data.message}`;
+          statusEl.style.color = '#34d399';
+
+          loadEmailHistory();
+
+          setTimeout(() => {
+            closeEmailModal();
+          }, 1200);
+        } else {
+          showToast(`Failed to send: ${data.error || 'Unknown error'}`, 'error');
+          statusEl.textContent = `❌ ${data.error || 'Send failed'}`;
+          statusEl.style.color = '#f87171';
+        }
+      } catch (err) {
+        showToast(`Network error: ${err.message}`, 'error');
+        statusEl.textContent = `❌ Network error: ${err.message}`;
+        statusEl.style.color = '#f87171';
+      } finally {
+        btnSend.disabled = false;
+        btnSend.innerHTML = '🚀 Send Report Email';
+      }
+    }
+
+    async function loadEmailHistory() {
+      const container = document.getElementById('emailHistoryTable');
+      const badge = document.getElementById('outboxCountBadge');
+      if (!container) return;
+
+      try {
+        const res = await fetch('/api/reports/email/history');
+        const data = await res.json();
+        const history = data.history || [];
+
+        if (badge) badge.textContent = history.length;
+
+        if (history.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state" style="padding: 2.5rem 1.5rem;">
+              <div class="empty-icon">📬</div>
+              <p>No email reports dispatched yet.</p>
+              <p style="font-size: 0.8rem; color: var(--text-dim); margin-top: 0.3rem;">
+                Click <strong>"📧 Email Report"</strong> to send an executive summary directly to your QA team or engineering leads.
+              </p>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>Dispatched At</th>
+                <th>Recipient(s)</th>
+                <th>Subject</th>
+                <th>Mode</th>
+                <th>Tests / Pass Rate</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${history.map(item => {
+                const modeBadge = item.mode === 'smtp'
+                  ? '<span style="background: rgba(16,185,129,0.15); color: #34d399; font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; font-weight: 700;">✅ SMTP Sent</span>'
+                  : '<span style="background: rgba(99,102,241,0.15); color: #a5b4fc; font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; font-weight: 700;">📂 Outbox Archive</span>';
+
+                const recipientsStr = (item.recipients || []).join(', ');
+
+                return `
+                  <tr>
+                    <td style="font-size: 0.8rem; color: var(--text-dim); white-space: nowrap;">
+                      ${new Date(item.timestamp).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                    </td>
+                    <td style="font-weight: 600; color: #fff; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(recipientsStr)}">
+                      ${escapeHtml(recipientsStr)}
+                    </td>
+                    <td style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(item.subject)}">
+                      ${escapeHtml(item.subject)}
+                    </td>
+                    <td>${modeBadge}</td>
+                    <td style="font-size: 0.82rem;">
+                      ${item.totalTests} tests • <span style="color: #34d399;">${item.passRate}</span>
+                    </td>
+                    <td>
+                      <a href="/api/reports/email/outbox/${encodeURIComponent(item.filename)}" target="_blank" class="btn btn-outline btn-sm" style="font-size: 0.75rem; padding: 2px 8px; text-decoration: none;">
+                        👁️ View Email
+                      </a>
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        `;
+      } catch (err) {
+        container.innerHTML = `<div class="empty-state" style="color: var(--red); padding: 1.5rem;"><p>Failed to load outbox: ${err.message}</p></div>`;
+      }
     }
 
   </script>

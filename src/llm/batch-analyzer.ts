@@ -16,8 +16,9 @@ import {
 import { createAnalyzer, AnalyzerConfig } from './analyzer.js';
 
 import { generateCodeFix } from '../autofix/diff-generator.js';
-import { recordTestResult, getFlakyTestMetrics } from '../db/history.js';
+import { recordTestResult, getFlakyTestMetrics, generateRunId } from '../db/history.js';
 import { analyzeScreenshot } from './vision-analyzer.js';
+import { clusterFailures } from '../analysis/similarity-cluster.js';
 
 export interface AnalysisProgressEvent {
   index: number;
@@ -197,12 +198,23 @@ export async function analyzeBatch(
   // Get flaky test history from SQLite DB
   const flakyMetrics = getFlakyTestMetrics();
 
+  // Auto-cluster similar failures
+  const clusters = analyses.length > 0 ? clusterFailures(analyses) : [];
+  if (clusters.length > 0) {
+    console.log(chalk.dim(`\n  🧠 Grouped ${analyses.length} failure(s) into ${clusters.length} cluster(s)`));
+    for (const c of clusters) {
+      console.log(chalk.dim(`     • ${c.label} (${c.count} test(s))`));
+    }
+  }
+
   return {
+    runId: generateRunId(),
     timestamp: new Date().toISOString(),
     inputPath,
     totalTests,
     totalFailures: failures.length,
     analyses,
+    clusters,
     flakyMetrics,
     tokenUsage: aggregateUsage,
   };

@@ -4,11 +4,15 @@ import fs from 'fs';
 import { fileURLToPath } from 'node:url';
 import { spawn, ChildProcess } from 'node:child_process';
 import { applyCodeFix } from '../autofix/diff-generator.js';
-import { getFlakyTestMetrics } from '../db/history.js';
+import { getFlakyTestMetrics, recordAnalysisRun, getAnalysisRuns, getRunById, getPassRateTrend, getTopFailingTests, getCategoryTrend } from '../db/history.js';
 import { parseTestResults } from '../parsers/index.js';
 import { analyzeBatch } from '../llm/batch-analyzer.js';
 import { generateMarkdownReport } from '../report/markdown-report.js';
 import { generateHtmlReport } from '../report/html-report.js';
+import { generateJUnitXML } from '../report/junit-report.js';
+import { generateGitHubSummary } from '../report/github-summary.js';
+import { compareRuns } from '../analysis/run-comparator.js';
+import { sendNotifications, sendTestNotification, loadNotificationConfig, sendReportEmail, generateEmailHtml, getOutboxHistory, getOutboxEmailHtml, saveEmailConfigToEnv } from '../notifications/notifier.js';
 import { AnalysisReport, CodeFixSuggestion } from '../types.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -628,8 +632,21 @@ export function startDashboardServer(
       }
 
       currentReport = report;
-      broadcastSSEEvent('analysis-done', { totalFailures: report.totalFailures, appliedFixesCount });
-      res.json({ success: true, report, appliedFixesCount });
+
+      // Record run in history DB
+      const runId = recordAnalysisRun(report);
+      console.log(`Analysis run recorded: ${runId}`);
+
+      // Send notifications if configured
+      const notifyConfig = loadNotificationConfig();
+      if (notifyConfig.slack?.enabled || notifyConfig.email?.enabled) {
+        sendNotifications(report, notifyConfig).catch(err => {
+          console.warn('Notification error:', err);
+        });
+      }
+
+      broadcastSSEEvent('analysis-done', { totalFailures: report.totalFailures, appliedFixesCount, runId });
+      res.json({ success: true, report, appliedFixesCount, runId });
     } catch (err: any) {
       console.error('Analysis error:', err);
       broadcastSSEEvent('analysis-error', { error: err instanceof Error ? err.message : String(err) });
@@ -991,6 +1008,325 @@ export function startDashboardServer(
       });
     } catch (err) {
       res.status(500).json({ success: false, error: String(err) });
+    }
+  });
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // NEW FEATURE APIS — Run History, Comparison, Trends, Clusters, Notifications
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  // ─── API: List Analysis Runs ────────────────────────────────────────
+  app.get('/api/runs', (req, res) => {
+    try {
+      const limit = parseInt(req.query.limit as string) || 50;
+      const runs = getAnalysisRuns(limit);
+      res.json({ runs });
+    } catch (err) {
+      res.status(500).json({ runs: [], error: String(err) });
+    }
+  });
+
+  // ─── API: Get Specific Run ──────────────────────────────────────────
+  app.get('/api/runs/:runId', (req, res) => {
+    try {
+      const report = getRunById(req.params.runId);
+      if (!report) {
+        return res.status(404).json({ error: `Run '${req.params.runId}' not found.` });
+      }
+      res.json(report);
+    } catch (err) {
+      res.status(500).json({ error: String(err) });
+    }
+  });
+
+  // ─── API: Compare Two Runs ──────────────────────────────────────────
+  app.get('/api/runs/compare', (req, res) => {
+    try {
+      const runIdA = req.query.a as string;
+      const runIdB = req.query.b as string;
+
+      if (!runIdA || !runIdB) {
+        return res.status(400).json({ error: 'Both query params "a" and "b" (run IDs) are required.' });
+      }
+
+      const reportA = getRunById(runIdA);
+      const reportB = getRunById(runIdB);
+
+      if (!reportA) return res.status(404).json({ error: `Run '${runIdA}' not found.` });
+      if (!reportB) return res.status(404).json({ error: `Run '${runIdB}' not found.` });
+
+      const comparison = compareRuns(reportA, reportB);
+      res.json(comparison);
+    } catch (err) {
+      res.status(500).json({ error: String(err) });
+    }
+  });
+
+  // ─── API: Pass Rate Trend ───────────────────────────────────────────
+  app.get('/api/trends/pass-rate', (req, res) => {
+    try {
+      const limit = parseInt(req.query.limit as string) || 20;
+      const trend = getPassRateTrend(limit);
+      res.json({ trend });
+    } catch (err) {
+      res.status(500).json({ trend: [], error: String(err) });
+    }
+  });
+
+  // ─── API: Top Failing Tests ─────────────────────────────────────────
+  app.get('/api/trends/top-failing', (req, res) => {
+    try {
+      const limit = parseInt(req.query.limit as string) || 10;
+      const tests = getTopFailingTests(limit);
+      res.json({ tests });
+    } catch (err) {
+      res.status(500).json({ tests: [], error: String(err) });
+    }
+  });
+
+  // ─── API: Category Trend ────────────────────────────────────────────
+  app.get('/api/trends/categories', (req, res) => {
+    try {
+      const limit = parseInt(req.query.limit as string) || 20;
+      const trend = getCategoryTrend(limit);
+      res.json({ trend });
+    } catch (err) {
+      res.status(500).json({ trend: [], error: String(err) });
+    }
+  });
+
+  // ─── API: Get Failure Clusters ──────────────────────────────────────
+  app.get('/api/clusters', (_req, res) => {
+    try {
+      if (currentReport?.clusters) {
+        return res.json({ clusters: currentReport.clusters });
+      }
+      // Try loading from latest saved report
+      const jsonPath = path.resolve(process.cwd(), 'output/real-test-report.json');
+      if (fs.existsSync(jsonPath)) {
+        try {
+          const report = JSON.parse(fs.readFileSync(jsonPath, 'utf-8'));
+          if (report.clusters) {
+            return res.json({ clusters: report.clusters });
+          }
+        } catch { /* fall through */ }
+      }
+      res.json({ clusters: [] });
+    } catch (err) {
+      res.status(500).json({ clusters: [], error: String(err) });
+    }
+  });
+
+  // ─── API: Download JUnit XML ────────────────────────────────────────
+  app.get('/api/reports/junit', (_req, res) => {
+    try {
+      let report = currentReport;
+      if (!report) {
+        const jsonPath = path.resolve(process.cwd(), 'output/real-test-report.json');
+        if (fs.existsSync(jsonPath)) {
+          report = JSON.parse(fs.readFileSync(jsonPath, 'utf-8'));
+        }
+      }
+      if (!report) {
+        return res.status(404).json({ error: 'No analysis report found. Run analysis first.' });
+      }
+      const xml = generateJUnitXML(report);
+      res.type('application/xml').send(xml);
+    } catch (err) {
+      res.status(500).json({ error: String(err) });
+    }
+  });
+
+  // ─── API: Download GitHub Summary ───────────────────────────────────
+  app.get('/api/reports/github-summary', (_req, res) => {
+    try {
+      let report = currentReport;
+      if (!report) {
+        const jsonPath = path.resolve(process.cwd(), 'output/real-test-report.json');
+        if (fs.existsSync(jsonPath)) {
+          report = JSON.parse(fs.readFileSync(jsonPath, 'utf-8'));
+        }
+      }
+      if (!report) {
+        return res.status(404).json({ error: 'No analysis report found. Run analysis first.' });
+      }
+      const summary = generateGitHubSummary(report);
+      res.type('text/markdown').send(summary);
+    } catch (err) {
+      res.status(500).json({ error: String(err) });
+    }
+  });
+
+  // ─── API: Send Test Notification ────────────────────────────────────
+  app.post('/api/notifications/test', async (_req, res) => {
+    try {
+      const result = await sendTestNotification();
+      res.json({
+        success: result.anySucceeded,
+        results: result,
+        config: {
+          slackEnabled: loadNotificationConfig().slack?.enabled || false,
+          emailEnabled: loadNotificationConfig().email?.enabled || false,
+        },
+      });
+    } catch (err) {
+      res.status(500).json({ success: false, error: String(err) });
+    }
+  });
+
+  // ─── API: Get Notification Config Status ────────────────────────────
+  app.get('/api/notifications/config', (_req, res) => {
+    const config = loadNotificationConfig();
+    res.json({
+      slack: {
+        enabled: config.slack?.enabled || false,
+        configured: !!(config.slack?.webhookUrl),
+      },
+      email: {
+        enabled: config.email?.enabled || false,
+        from: config.email?.from || 'alerts@myteam.com',
+        smtpHost: config.email?.smtpHost || 'smtp.gmail.com',
+        smtpPort: config.email?.smtpPort || 587,
+        configured: !!(config.email?.from && config.email?.password),
+        useTLS: config.email?.useTLS ?? true,
+      },
+      dashboardUrl: config.dashboardUrl,
+    });
+  });
+
+  // ─── API: Save Email & SMTP Configuration ───────────────────────────
+  app.post('/api/notifications/config', (req, res) => {
+    try {
+      const { from, smtpHost, smtpPort, password, enabled, useTLS } = req.body;
+      saveEmailConfigToEnv({
+        from,
+        host: smtpHost,
+        port: smtpPort ? parseInt(smtpPort, 10) : undefined,
+        password,
+        enabled: enabled !== undefined ? Boolean(enabled) : undefined,
+        useTLS: useTLS !== undefined ? Boolean(useTLS) : undefined,
+      });
+
+      const updated = loadNotificationConfig();
+      res.json({
+        success: true,
+        message: 'Email & SMTP settings saved successfully to .env',
+        email: {
+          enabled: updated.email?.enabled,
+          from: updated.email?.from,
+          smtpHost: updated.email?.smtpHost,
+          smtpPort: updated.email?.smtpPort,
+          configured: !!(updated.email?.from && updated.email?.password),
+        },
+      });
+    } catch (err) {
+      res.status(500).json({ success: false, error: String(err) });
+    }
+  });
+
+  // ─── API: Send Report Email to Chosen Recipients ────────────────────
+  app.post('/api/reports/email', async (req, res) => {
+    try {
+      const { to, subject, note, reportFile, runId, from } = req.body;
+      if (!to) {
+        return res.status(400).json({ success: false, error: 'Recipient email address (to) is required.' });
+      }
+
+      let report: AnalysisReport | null | undefined = null;
+      if (runId) {
+        report = getRunById(runId);
+      } else if (reportFile) {
+        const fullPath = path.resolve(process.cwd(), 'output', path.basename(reportFile));
+        if (fs.existsSync(fullPath) && fullPath.endsWith('.json')) {
+          report = JSON.parse(fs.readFileSync(fullPath, 'utf-8'));
+        }
+      }
+
+      if (!report) {
+        report = currentReport;
+      }
+
+      if (!report) {
+        const jsonPath = path.resolve(process.cwd(), 'output/real-test-report.json');
+        if (fs.existsSync(jsonPath)) {
+          try {
+            report = JSON.parse(fs.readFileSync(jsonPath, 'utf-8'));
+          } catch {}
+        }
+      }
+
+      if (!report) {
+        return res.status(404).json({ success: false, error: 'No analysis report found to send. Run analysis first.' });
+      }
+
+      const globalConfig = loadNotificationConfig();
+      const customConfig = from ? { ...globalConfig.email!, from } : undefined;
+
+      const result = await sendReportEmail({
+        to,
+        report,
+        subject,
+        note,
+        config: customConfig,
+      });
+
+      res.json(result);
+    } catch (err) {
+      res.status(500).json({ success: false, error: String(err) });
+    }
+  });
+
+  // ─── API: Email History / Outbox List ────────────────────────────────
+  app.get('/api/reports/email/history', (_req, res) => {
+    try {
+      const history = getOutboxHistory(50);
+      res.json({ history });
+    } catch (err) {
+      res.status(500).json({ history: [], error: String(err) });
+    }
+  });
+
+  // ─── API: Serve Outbox Email HTML ────────────────────────────────────
+  app.get('/api/reports/email/outbox/:filename', (req, res) => {
+    try {
+      const html = getOutboxEmailHtml(req.params.filename);
+      if (!html) {
+        return res.status(404).send('Outbox email not found.');
+      }
+      res.type('html').send(html);
+    } catch (err) {
+      res.status(500).send(String(err));
+    }
+  });
+
+  // ─── API: Preview Email HTML ─────────────────────────────────────────
+  app.post('/api/reports/email/preview', (req, res) => {
+    try {
+      const { note, reportFile, runId, subject } = req.body;
+      let report: AnalysisReport | null | undefined = null;
+      if (runId) {
+        report = getRunById(runId);
+      } else if (reportFile) {
+        const fullPath = path.resolve(process.cwd(), 'output', path.basename(reportFile));
+        if (fs.existsSync(fullPath) && fullPath.endsWith('.json')) {
+          report = JSON.parse(fs.readFileSync(fullPath, 'utf-8'));
+        }
+      }
+      if (!report) report = currentReport;
+      if (!report) {
+        const jsonPath = path.resolve(process.cwd(), 'output/real-test-report.json');
+        if (fs.existsSync(jsonPath)) {
+          try { report = JSON.parse(fs.readFileSync(jsonPath, 'utf-8')); } catch {}
+        }
+      }
+      if (!report) {
+        return res.status(404).json({ error: 'No report available for preview.' });
+      }
+
+      const html = generateEmailHtml(report, { note, subject });
+      res.json({ html });
+    } catch (err) {
+      res.status(500).json({ error: String(err) });
     }
   });
 
